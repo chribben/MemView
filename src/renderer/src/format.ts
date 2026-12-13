@@ -32,3 +32,12 @@ export function formatDuration(ms: number): string {
 }
 
 export const extLabel = (ext: string): string => (ext ? `.${ext}` : 'No extension')
+
+/** "3 days ago", "5 months ago", "2 years ago" */
+export function formatAge(ms: number, now = Date.now()): string {
+  const days = Math.floor((now - ms) / 86_400_000)
+  if (days < 1) return 'today'
+  if (days < 60) return `${days} day${days === 1 ? '' : 's'} ago`
+  if (days < 730) return `${Math.round(days / 30)} months ago`
+  return `${Math.floor(days / 365)} years ago`
+}

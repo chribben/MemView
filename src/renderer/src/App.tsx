@@ -7,8 +7,10 @@ import { TreeTable } from './components/TreeTable'
 import { SidePanel } from './components/SidePanel'
 import { Welcome } from './components/Welcome'
 import { UnreadableSheet } from './components/UnreadableSheet'
+import { CleanupView } from './components/CleanupView'
 
 type View = 'welcome' | 'scan'
+type ScanTab = 'usage' | 'cleanup'
 
 export default function App(): React.JSX.Element {
   const [view, setView] = useState<View>('welcome')
@@ -18,6 +20,7 @@ export default function App(): React.JSX.Element {
   const [scrollToKey, setScrollToKey] = useState<string | null>(null)
   const [selectedLarge, setSelectedLarge] = useState<number | null>(null)
   const [showUnreadable, setShowUnreadable] = useState(false)
+  const [tab, setTab] = useState<ScanTab>('usage')
   const tree = useTree(status)
   const treeRef = useRef(tree)
   treeRef.current = tree
@@ -50,6 +53,7 @@ export default function App(): React.JSX.Element {
     const open = ref.type === 'file' ? [...anc, dirId] : anc
     t.expand(open.filter((id) => !t.expanded.has(id)))
     const key = ref.type === 'file' ? `f${ref.id}` : `d${ref.id}`
+    setTab('usage')
     t.setSelected(key)
     setScrollToKey(key)
   }, [])
@@ -114,6 +118,16 @@ export default function App(): React.JSX.Element {
               ‹ Start
             </button>
           )}
+          {view === 'scan' && status && (
+            <div className="segmented toolbar-tabs" role="tablist">
+              <button role="tab" aria-selected={tab === 'usage'} onClick={() => setTab('usage')}>
+                Disk Usage
+              </button>
+              <button role="tab" aria-selected={tab === 'cleanup'} onClick={() => setTab('cleanup')}>
+                Cleanup
+              </button>
+            </div>
+          )}
         </div>
         <div className="toolbar-title">
           {view === 'scan' && status ? (
@@ -151,21 +165,25 @@ export default function App(): React.JSX.Element {
       ) : (
         <>
           <Summary status={status} volume={volume} />
-          <main className="split">
-            <TreeTable
-              tree={tree}
-              scanning={scanning}
-              scrollToKey={scrollToKey}
-              onScrolled={() => setScrollToKey(null)}
-            />
-            <SidePanel
-              scopeId={scopeId}
-              scopeName={scopeName}
-              status={status}
-              selectedFile={selectedLarge}
-              onSelectFile={(f: LargeFile) => setSelectedLarge(f.id)}
-            />
-          </main>
+          {tab === 'cleanup' ? (
+            <CleanupView status={status} />
+          ) : (
+            <main className="split">
+              <TreeTable
+                tree={tree}
+                scanning={scanning}
+                scrollToKey={scrollToKey}
+                onScrolled={() => setScrollToKey(null)}
+              />
+              <SidePanel
+                scopeId={scopeId}
+                scopeName={scopeName}
+                status={status}
+                selectedFile={selectedLarge}
+                onSelectFile={(f: LargeFile) => setSelectedLarge(f.id)}
+              />
+            </main>
+          )}
           <StatusBar status={status} onShowUnreadable={() => setShowUnreadable(true)} />
           {showUnreadable && (
             <UnreadableSheet

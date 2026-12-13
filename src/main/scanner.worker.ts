@@ -8,6 +8,7 @@
 
 import { parentPort, workerData } from 'node:worker_threads'
 import fs from 'node:fs'
+import { findCleanup, type TreeView } from './cleanup'
 import type {
   ChildRow,
   DirRow,
@@ -447,6 +448,35 @@ function largestFiles(scope: number, limit: number): LargeFile[] {
   })
 }
 
+const treeView: TreeView = {
+  get rootPath() {
+    return rootPath
+  },
+  get dirCount() {
+    return dirs.length
+  },
+  dirName: (id) => dirs[id].name,
+  dirParent: (id) => dirs[id].parent,
+  dirChildren: (id) => dirs[id].children,
+  dirSize: (id) => dirs[id].size,
+  dirMtime: (id) => dirs[id].mtime,
+  dirAlive: (id) => !!dirs[id] && !dirs[id].deleted,
+  dirPath,
+  dirFiles: (id) => {
+    const d = dirs[id]
+    const out: number[] = []
+    for (let i = d.fileStart; i < d.fileStart + d.fileCount; i++) if (fParent[i] === id) out.push(i)
+    return out
+  },
+  get fileCount() {
+    return fileLen
+  },
+  fileParent: (i) => fParent[i],
+  fileName: (i) => fName[i],
+  fileSize: (i) => fSize[i],
+  fileMtime: (i) => fMtime[i]
+}
+
 /** Folders that could not be read, with the error code. */
 function unreadable(): UnreadableDir[] {
   const out: UnreadableDir[] = []
@@ -578,6 +608,7 @@ const handlers: Record<string, (...args: never[]) => unknown> = {
   dirInfo: (id: number) => (dirs[id] && !dirs[id].deleted ? dirRow(id) : null),
   ancestors,
   unreadable,
+  cleanup: () => findCleanup(treeView, workerData.home as string),
   applyMeasured,
   extStats,
   largestFiles,

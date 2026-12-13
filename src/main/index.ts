@@ -39,7 +39,7 @@ class Scanner {
     readonly skip: string[],
     onStatus: (s: ScanStatus) => void
   ) {
-    this.worker = createScannerWorker({ workerData: { root, skip, scanId: ++scanCounter } })
+    this.worker = createScannerWorker({ workerData: { root, skip, home: os.homedir(), scanId: ++scanCounter } })
     this.worker.on('message', (msg) => {
       if (msg.event === 'status') {
         this.last = msg.data
@@ -369,6 +369,50 @@ async function trash(ref: NodeRef): Promise<boolean> {
   return true
 }
 
+/** Moves cleanup suggestions to the Trash after a single confirmation. */
+async function trashMany(
+  refs: NodeRef[],
+  totalBytes: number
+): Promise<{ trashed: number; failed: string[] } | null> {
+  const s = requireScanner()
+  if (s.last?.scanning || refs.length === 0) return null
+  const items = refs.filter((r) => !(r.type === 'dir' && r.id === 0))
+  const paths = await Promise.all(items.map((r) => s.call<string>('path', r)))
+  const home = os.homedir()
+  const short = (p: string): string => (p.startsWith(home + '/') ? '~' + p.slice(home.length) : p)
+  const shown = paths.slice(0, 6).map(short).join('\n')
+  const more = paths.length > 6 ? `\n…and ${paths.length - 6} more` : ''
+  const { response } = await dialog.showMessageBox(win!, {
+    type: 'warning',
+    buttons: ['Move to Trash', 'Cancel'],
+    defaultId: 0,
+    cancelId: 1,
+    message: `Move ${paths.length} item${paths.length === 1 ? '' : 's'} (${formatBytes(totalBytes)}) to the Trash?`,
+    detail: `${shown}${more}\n\nThe space is freed when you empty the Trash.`
+  })
+  if (response !== 0) return null
+
+  let trashed = 0
+  const failed: string[] = []
+  for (let i = 0; i < items.length; i++) {
+    try {
+      await shell.trashItem(paths[i])
+      await s.call('remove', items[i])
+      trashed++
+    } catch (e) {
+      failed.push(`${short(paths[i])}: ${(e as Error).message}`)
+    }
+  }
+  if (failed.length > 0) {
+    void dialog.showMessageBox(win!, {
+      type: 'warning',
+      message: `${failed.length} item${failed.length === 1 ? '' : 's'} could not be moved to the Trash`,
+      detail: failed.slice(0, 10).join('\n') + (failed.length > 10 ? `\n…and ${failed.length - 10} more` : '')
+    })
+  }
+  return { trashed, failed }
+}
+
 async function reveal(ref: NodeRef): Promise<void> {
   shell.showItemInFolder(await requireScanner().call<string>('path', ref))
 }
@@ -499,6 +543,14 @@ function registerIpc(): void {
   ipcMain.handle('hasFullDiskAccess', () => hasFullDiskAccess())
   ipcMain.handle('unreadable', () => requireScanner().call('unreadable'))
   ipcMain.handle('measureAsAdmin', () => measureAsAdmin())
+  ipcMain.handle('cleanup', () => requireScanner().call('cleanup'))
+  ipcMain.handle('trashMany', (_e, refs: NodeRef[], total: number) => trashMany(refs, total))
+  ipcMain.handle('copyText', (_e, text: string) => clipboard.writeText(text))
+  ipcMain.handle('showPath', (_e, p: string) => {
+    // Folders only: opening a file from here could launch it.
+    if (!fs.statSync(p).isDirectory()) throw new Error('Not a folder')
+    return shell.openPath(p)
+  })
   ipcMain.handle('protectedChoice', () => loadProtectedChoice())
   ipcMain.handle('setProtectedChoice', (_e, c: ProtectedChoice) => saveProtectedChoice(c))
 }

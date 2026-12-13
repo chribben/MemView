@@ -9,6 +9,7 @@ A disk space analyzer for macOS, in the spirit of TreeSize. Built with Electron,
 - **Folder tree** sorted by size, with a "% of parent" bar, size, file and folder counts, and the most recent modification date. The tree updates live while scanning.
 - **File types**: disk space grouped by extension for the selected folder.
 - **Largest files**: the 200 biggest files under the selected folder.
+- **Cleanup suggestions** (the Cleanup tab): space you can probably reclaim, grouped by how safe it is to remove. **Safe** covers app caches, logs, Xcode DerivedData, package manager caches and the Trash. **Rebuildable** covers `node_modules`, virtual environments and Rust `target` folders in projects untouched for 90+ days, plus Xcode device support files. **Re-downloadable** covers installers in Downloads, AI models and Android system images. **Review** covers iPhone backups, Xcode archives, virtual machines and large files not changed for a year. Each group explains what it is and what happens after removal. Docker and iOS simulators get their own cleanup commands instead of deletion. Selected items go to the Trash after one confirmation. The rules live in `src/main/cleanup.ts`.
 - **File actions** from the right-click menu: Open, Reveal in Finder, Copy Path, Show in Tree, Rescan This Folder, Scan as New Root, and Move to Trash (⌘⌫). Totals update right away.
 - Sizes are **allocated space on disk** (blocks × 512), the same measure as `du` and Finder. Hard-linked files are counted once.
 - Scanning `/` skips `/System/Volumes/Data`, because APFS firmlinks would otherwise count `/Users`, `/Applications` and other folders twice. Other mounted volumes are not entered.
@@ -53,6 +54,7 @@ The build is ad-hoc signed, so macOS recognises the app by the Electron binary. 
 | Path | Contents |
 | --- | --- |
 | `src/main/scanner.worker.ts` | Worker thread that walks the disk and keeps the tree in memory (files in typed arrays), and answers queries |
+| `src/main/cleanup.ts` | The list of cleanup suggestion rules (known locations and patterns) |
 | `src/main/index.ts` | Main process: window, menus, IPC, Trash/Finder actions |
 | `src/preload/index.ts` | Exposes a small, typed API to the renderer (`window.memview`) |
 | `src/renderer/src/` | React UI: virtualized tree table, side panel, start page |

@@ -861,6 +861,262 @@ button {
   }
 }
 
+/* --------------------------------------------------------------- cleanup */
+
+.toolbar-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.toolbar-tabs {
+  -webkit-app-region: no-drag;
+  width: 210px;
+  flex: none;
+}
+
+.cleanup {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+}
+
+.cleanup-empty {
+  flex: 1;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
+  padding: 40px;
+}
+
+.cleanup-top {
+  flex: none;
+  padding: 14px 20px 12px;
+  border-bottom: 1px solid var(--hairline);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.level-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.level-tile {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 10px;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  border: 0.5px solid var(--border);
+}
+
+.level-total {
+  font-size: 20px;
+  font-weight: 600;
+  text-align: right;
+}
+
+.level-hint {
+  grid-column: 1 / -1;
+  font-size: 11px;
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+
+.level-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+/* Badges always carry their label, so colour is never the only cue. */
+.lvl-safe {
+  background: color-mix(in srgb, #0aac23 18%, transparent);
+  color: #0a7d1c;
+}
+.lvl-rebuild {
+  background: color-mix(in srgb, var(--series-1) 18%, transparent);
+  color: var(--accent-strong);
+}
+.lvl-download {
+  background: color-mix(in srgb, var(--series-7) 18%, transparent);
+  color: #5a3fd0;
+}
+.lvl-review {
+  background: color-mix(in srgb, #fbb315 28%, transparent);
+  color: #8a5a00;
+}
+
+@media (prefers-color-scheme: dark) {
+  .lvl-safe {
+    color: #53c556;
+  }
+  .lvl-download {
+    color: #b3a6f5;
+  }
+  .lvl-review {
+    color: #fbc54d;
+  }
+}
+
+.cleanup-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.selection-text {
+  flex: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+
+.cleanup-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.group-card {
+  border: 0.5px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-2);
+  padding: 12px 14px 8px;
+}
+
+.group-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.group-head h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.group-total {
+  margin-left: auto;
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.group-text {
+  margin: 6px 0 6px;
+  font-size: 12px;
+}
+
+.group-text p {
+  margin: 2px 0;
+}
+
+.group-warning {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.command {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.command code {
+  font: 12px ui-monospace, SFMono-Regular, Menlo, monospace;
+  background: var(--track);
+  padding: 4px 8px;
+  border-radius: 5px;
+  user-select: text;
+}
+
+.group-items {
+  border-top: 1px solid var(--hairline);
+  margin-top: 8px;
+  padding-top: 4px;
+}
+
+.clean-row {
+  display: grid;
+  grid-template-columns: 18px 16px minmax(0, 1fr) 110px 90px;
+  gap: 8px;
+  align-items: center;
+  padding: 4px 6px;
+  border-radius: 5px;
+}
+
+.clean-row:hover {
+  background: var(--row-alt);
+}
+
+.clean-row.checked {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.clean-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.clean-name,
+.clean-path {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.clean-path {
+  font-size: 11px;
+  color: var(--text-secondary);
+  direction: rtl;
+  text-align: left;
+}
+
+.clean-age {
+  font-size: 11px;
+  color: var(--text-secondary);
+  text-align: right;
+}
+
+.clean-size {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.group-more {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 4px 0 2px 4px;
+  font-size: 12px;
+}
+
+.cleanup-foot {
+  font-size: 11px;
+  text-align: center;
+  margin: 4px 0 0;
+}
+
 /* ----------------------------------------------------------------- sheet */
 
 .sheet-backdrop {

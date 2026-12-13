@@ -72,6 +72,35 @@ export interface UnreadableDir {
   measured: boolean
 }
 
+// ------------------------------------------------------------- cleanup -----
+
+/** How sure we are that removing something is harmless, from most to least. */
+export type CleanupLevel = 'safe' | 'rebuild' | 'download' | 'review'
+
+export interface CleanupItem {
+  ref: NodeRef
+  dirId: number // the folder itself, or the file's folder (for "Show in Tree")
+  name: string
+  path: string // full path
+  size: number
+  mtime: number
+  detail?: string
+}
+
+export interface CleanupGroup {
+  id: string
+  title: string
+  level: CleanupLevel
+  why: string // what it is and why it is (probably) safe
+  restore: string // what happens after removal
+  warning?: string
+  /** trash: items can be moved to the Trash; command: use the tool's own command; show: open in Finder */
+  action: 'trash' | 'command' | 'show'
+  command?: string
+  items: CleanupItem[]
+  total: number
+}
+
 export interface VolumeInfo {
   name: string
   path: string
@@ -102,6 +131,11 @@ export interface MemViewApi {
   reveal(ref: NodeRef): Promise<void>
   openFullDiskAccess(): Promise<void>
   hasFullDiskAccess(): Promise<boolean>
+  cleanup(): Promise<CleanupGroup[]>
+  /** Moves several items to the Trash after one confirmation; null if cancelled. */
+  trashMany(refs: NodeRef[], totalBytes: number): Promise<{ trashed: number; failed: string[] } | null>
+  copyText(text: string): Promise<void>
+  showPath(path: string): Promise<void>
   unreadable(): Promise<UnreadableDir[]>
   /** Measures unreadable folders with `du` as root; null if cancelled. */
   measureAsAdmin(): Promise<{ measured: number } | null>
