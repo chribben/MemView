@@ -48,10 +48,11 @@ jobs:
       - name: Verify the app signature
         run: codesign --verify --deep --strict --verbose=2 dist/mac-universal/MemView.app
 
-      - uses: actions/upload-artifact@v4
+      # Uploads the DMG itself (not zipped), so it can be opened straight from the run page.
+      - uses: actions/upload-artifact@v7
         with:
-          name: MemView-universal
           path: dist/MemView-universal.dmg
+          archive: false
           if-no-files-found: error
 
       - name: Publish GitHub Release
