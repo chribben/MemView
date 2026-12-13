@@ -2,6 +2,8 @@
 
 A disk space analyzer for macOS, in the spirit of TreeSize. Built with Electron, React and TypeScript.
 
+![MemView after scanning the whole disk: folder tree with size bars, and file types on the right](docs/screenshot.png)
+
 ## Features
 
 - **Folder tree** sorted by size, with a "% of parent" bar, size, file and folder counts, and the most recent modification date. The tree updates live while scanning.
