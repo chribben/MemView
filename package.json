@@ -21,18 +21,23 @@
     ],
     "mac": {
       "category": "public.app-category.utilities",
+      "icon": "build/icon.icns",
+      "identity": "-",
+      "hardenedRuntime": false,
       "target": [
         {
           "target": "dmg",
           "arch": [
-            "arm64"
+            "universal"
           ]
         }
-      ],
-      "icon": "build/icon.icns"
+      ]
     },
     "directories": {
       "buildResources": "build"
+    },
+    "dmg": {
+      "artifactName": "MemView-${arch}.${ext}"
     }
   },
   "devDependencies": {

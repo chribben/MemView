@@ -2,6 +2,33 @@
 
 A disk space analyzer for macOS, in the spirit of TreeSize. Built with Electron, React and TypeScript.
 
+## Download
+
+**[⬇ Download MemView for Mac](https://github.com/chribben/MemView/releases/latest/download/MemView-universal.dmg)**
+
+It works on every Mac with Apple silicon (M1 or later) or an Intel processor, running **macOS 13 Ventura or later**.
+
+### Installing
+
+1. Open the downloaded **MemView-universal.dmg** and drag **MemView** into the **Applications** folder.
+2. Open MemView from Applications. macOS says it can't verify that MemView is free of malware. Click **Done**.
+3. Open **System Settings › Privacy & Security** and scroll down to **Security**. Next to "MemView was blocked to protect your Mac", click **Open Anyway**. Confirm with your password or Touch ID, then click **Open Anyway** once more.
+
+You only need to do this once for each new version. macOS asks because MemView isn't signed with a paid Apple Developer certificate; nothing is wrong with the download.
+
+<details>
+<summary>Still won't open?</summary>
+
+Open the **Terminal** app, paste this line, and press Return. Then open MemView again.
+
+```sh
+xattr -dr com.apple.quarantine /Applications/MemView.app
+```
+
+</details>
+
+**Tip:** to scan everything without permission popups, give MemView **Full Disk Access** (see [below](#full-disk-access-no-more-permission-popups)). After installing a new version, turn the switch off and on again.
+
 ![MemView after scanning the whole disk: folder tree with size bars, and file types on the right](docs/screenshot.png)
 
 ## Features
@@ -26,10 +53,19 @@ npm run typecheck
 ## Build
 
 ```sh
-npm run dist       # creates dist/MemView-<version>-arm64.dmg (unsigned)
+npm run dist       # creates dist/MemView-universal.dmg (Apple silicon + Intel, ad-hoc signed)
 ```
 
-The app is unsigned. The first time you open it, right-click it and choose **Open**.
+## Releasing a new version
+
+```sh
+npm version 0.2.0          # updates package.json, commits and tags v0.2.0
+git push --follow-tags     # the Release workflow builds the DMG and publishes a GitHub Release
+```
+
+The workflow lives in `.github/workflows/release.yml`. Running it by hand (Actions › Release › Run workflow) only builds the DMG and attaches it to the run, without publishing anything. The text above the generated changelog comes from `.github/release-notes.md`.
+
+The app is ad-hoc signed, not with an Apple Developer ID, which is why users must click **Open Anyway** once. With a Developer ID ($99/year), set `CSC_LINK`/`CSC_KEY_PASSWORD` and the notarization secrets in the workflow, remove `"identity": "-"` and turn on `hardenedRuntime`. After that the app opens with a plain double-click.
 
 ## Full Disk Access (no more permission popups)
 
@@ -47,7 +83,7 @@ Full Disk Access lifts macOS privacy protection, but it doesn't give the app adm
 
 During development, macOS assigns the permission to the app that runs `npm run dev` (Terminal or Visual Studio Code), so grant it there.
 
-The build is ad-hoc signed, so macOS recognises the app by the Electron binary. A grant survives rebuilds, but you'll need to grant it again after an Electron upgrade. To get a stable identity, sign with a Developer ID certificate (`mac.identity` in `package.json`).
+The build is ad-hoc signed, so macOS recognises the app by a fingerprint of the whole bundle, and that fingerprint changes with every version. After installing an update, turn MemView's Full Disk Access switch off and on again. If that doesn't help, remove MemView from the list with **–** and add it again. A Developer ID signature would make the grant survive updates.
 
 ## Layout
 
